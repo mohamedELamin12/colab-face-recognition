@@ -136,6 +136,19 @@ import torch
 from facenet_pytorch import InceptionResnetV1, MTCNN
 from PIL import Image
 
+# facenet-pytorch ships legacy (non-zip) checkpoints. PyTorch 2.6+ defaults
+# torch.load to weights_only=True, which refuses them, so default to False for
+# the library's own bundled/downloaded weight files.
+_torch_load = torch.load
+
+
+def _torch_load_compat(*args, **kwargs):
+    kwargs.setdefault("weights_only", False)
+    return _torch_load(*args, **kwargs)
+
+
+torch.load = _torch_load_compat
+
 SEED = 42
 random.seed(SEED)
 np.random.seed(SEED)
@@ -251,8 +264,18 @@ if USE_LFW:
         color=True,
         slice_=(slice(0, 250), slice(0, 250)),
     )
+    def lfw_to_pil(img):
+        # sklearn returns float32 images. Older versions use 0..255, newer ones
+        # 0..1 -- convert either way to uint8 so PIL (and MTCNN) can read them.
+        arr = np.asarray(img)
+        if arr.dtype != np.uint8:
+            if float(arr.max()) <= 1.0:
+                arr = arr * 255.0
+            arr = np.clip(np.round(arr), 0, 255).astype(np.uint8)
+        return Image.fromarray(arr)
+
     all_samples = [
-        (Image.fromarray(img), str(lfw.target_names[label]))
+        (lfw_to_pil(img), str(lfw.target_names[label]))
         for img, label in zip(lfw.images, lfw.target)
     ]
     print(

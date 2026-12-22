@@ -1,0 +1,19 @@
+{
+  "dataset": "LFW via sklearn fetch_lfw_people",
+  "min_faces_per_person": 20,
+  "identities": 62,
+  "gallery_images": 2114,
+  "probe_images": 909,
+  "embedded_gallery": 2114,
+  "embedded_probe": 909,
+  "pairs": 40000,
+  "same_pairs": 20000,
+  "different_pairs": 20000,
+  "auc": 0.9873,
+  "eer": 0.0341,
+  "best_threshold": 0.4819,
+  "verification_accuracy": 0.9758,
+  "top1_accuracy": 0.9846,
+  "top5_accuracy": 0.9857,
+  "device": "CPU"
+}
