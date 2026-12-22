@@ -1,0 +1,11 @@
+# Colab already has torch, torchvision, scikit-learn, matplotlib and pandas.
+# The notebook runs: %pip install -q facenet-pytorch
+facenet-pytorch>=2.5.3
+numpy
+scikit-learn
+matplotlib
+pillow
+
+# Local helper tests only need numpy:
+#   pip install numpy
+#   python -m unittest discover -s tests -t .
